@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>@@TITLE@@</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eceeeb;color:#232829;font:15px system-ui,sans-serif}
+header,article{max-width:740px;margin:0 auto;padding:0 12px}
+header,nav{display:flex;align-items:center;gap:15px}
+header{padding-block:14px;justify-content:space-between}
+button{color:#115d33;border:1px solid #c8d1cb;background:#fff;padding:8px 14px;border-radius:7px;cursor:pointer;font:inherit}
+button:hover{background:#f4faf3}button:focus-visible{outline:3px solid #15803d}
+nav{justify-content:flex-end;padding:12px 0 26px}
+.paper{box-shadow:0 1px 3px #18291b16}
+svg{display:block;width:100%;height:auto}
+@page{size:1600px 2000px;margin:0}
+@media print{
+  header,nav{display:none}
+  body,article,.paper{margin:0;padding:0;background:white;max-width:none;width:1600px;box-shadow:none}
+  article{height:2000px;break-inside:avoid;break-after:page}
+  article:last-child{break-after:auto}
+  svg{width:1600px;height:2000px}
+}
+</style></head><body>
+<header><strong>@@TITLE@@</strong><button id="print">打印 / 存为 PDF</button></header>
+<main>@@PAGES@@</main>
+<script>
+document.getElementById('print').onclick=()=>window.print();
+function download(file,name) {
+ const url=URL.createObjectURL(file), anchor=document.createElement('a');
+ anchor.href=url;anchor.download=name;
+ document.body.appendChild(anchor);anchor.click();anchor.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+document.querySelectorAll('article').forEach((page,index)=>{
+ const svg=page.querySelector('svg'), id=String(index+1).padStart(2,'0');
+ page.querySelector('nav').onclick=async event=>{
+  const kind=event.target.dataset.kind;if(!kind)return;
+  const source=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'});
+  if(kind==='svg'){download(source,id+'.svg');return}
+  const url=URL.createObjectURL(source);
+  try{
+   await document.fonts.ready;
+   const img=new Image();img.src=url;await img.decode();
+   const c=document.createElement('canvas');c.width=1600;c.height=2000;
+   c.getContext('2d').drawImage(img,0,0,1600,2000);
+   const png=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+   if(!png)throw Error();
+   download(png,id+'.png');
+  }catch{alert('当前浏览器无法导出 PNG，请使用桌面浏览器或保存 SVG。')}
+  finally{URL.revokeObjectURL(url)}
+ };
+});
+</script></body></html>

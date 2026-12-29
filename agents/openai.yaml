@@ -1,0 +1,9 @@
+interface:
+  display_name: "中文图解写作"
+  short_description: "把材料写成图解长文、知识卡片或独立配图，支持跨形式改写与排版"
+  default_prompt: "用 $visual-writing 把这份材料写成一篇连贯的中文图解。从读者已有的认识出发，讲清最难理解的关系，在图能帮助理解的地方配图。"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+policy:
+  products: ["chatgpt", "codex", "api", "atlas"]
+  allow_implicit_invocation: true
